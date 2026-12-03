@@ -502,7 +502,7 @@
         </div>
         <div id="comparisonList"></div>
 
-        <button id="shareBtn" class="btn-primary" style="margin-top: 1rem;">Copy Results for Group Chat</button>
+        <button id="shareBtn" class="btn-primary" style="margin-top: 1rem;">Share My Hot Takes in the Group Chat</button>
         <button id="nextBtn" class="btn-secondary">Rank Another Topic &rarr;</button>
       </div>
     </section>
@@ -511,7 +511,8 @@
   <footer>A Web project by <span>Jake Parrillo</span>.</footer>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOI4k2VyDuZB1EVHcHqA-VtCgBVGGMbo5yJbxTr28PpvJ-yfNOTnHhF4_UVC5EoOKD/exec";
+    const SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const SITE_URL = "https://alrightrankthese.com";
 
     const FALLBACK_TOPICS = [
       {
@@ -818,8 +819,10 @@
 
       lastResultSummary =
         `Alright, rank these: ${currentData.topic.category_title}\n` +
-        `${badge} • ${alignmentPct}% Aligned • ${timeSec.toFixed(1)}s\n\n` +
-        slots.map((item, i) => `${i + 1}. ${item}`).join("\n");
+        `${badge} (${alignmentPct}% aligned • ${timeSec.toFixed(1)}s)\n\n` +
+        slots.map((item, i) => `${i + 1}. ${item}`).join("\n") +
+        `\n\nArgue with me over #1\n` +
+        SITE_URL;
 
       if (SCRIPT_URL && !SCRIPT_URL.startsWith("PASTE_")) {
         fetch(SCRIPT_URL, {
@@ -845,13 +848,30 @@
     document.getElementById("nextBtn").addEventListener("click", beginRound);
 
     document.getElementById("shareBtn").addEventListener("click", async (e) => {
+      const btn = e.target;
+      const defaultLabel = "Share My Hot Takes in the Group Chat";
       try {
-        await navigator.clipboard.writeText(lastResultSummary);
-        e.target.textContent = "Copied to Clipboard!";
-        setTimeout(() => { e.target.textContent = "Copy Results for Group Chat"; }, 2000);
-      } catch {
-        alert(lastResultSummary);
+        if (navigator.share) {
+          await navigator.share({
+            title: "Alright, rank these.",
+            text: lastResultSummary
+          });
+          btn.textContent = "Shared!";
+        } else {
+          await navigator.clipboard.writeText(lastResultSummary);
+          btn.textContent = "Hot Takes Copied!";
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          try {
+            await navigator.clipboard.writeText(lastResultSummary);
+            btn.textContent = "Hot Takes Copied!";
+          } catch {
+            alert(lastResultSummary);
+          }
+        }
       }
+      setTimeout(() => { btn.textContent = defaultLabel; }, 2000);
     });
   </script>
 </body>
