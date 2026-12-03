@@ -430,6 +430,26 @@
       color: var(--navy);
       font-weight: 800;
     }
+
+    @keyframes celebratePop {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.04); box-shadow: 0 0 28px rgba(255, 95, 5, 0.55); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+
+    .badge-banner.perfect-match {
+      animation: celebratePop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 2px solid var(--orange);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
   </style>
 </head>
 <body>
@@ -734,7 +754,46 @@
         finishRound(elapsed);
       }
     }
+function launchConfetti() {
+      const canvas = document.createElement("canvas");
+      canvas.id = "confettiCanvas";
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
 
+      const colors = ["#FF5F05", "#13294B", "#FFFFFF", "#FF8A3D", "#2B5494"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: canvas.width * (0.2 + Math.random() * 0.6),
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -Math.random() * 14 - 4,
+        size: Math.random() * 7 + 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 12
+      }));
+
+      let frame = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.45; // gravity
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (++frame < 130) requestAnimationFrame(tick);
+        else canvas.remove();
+      }
+      requestAnimationFrame(tick);
+    }
     function finishRound(timeSec) {
       const avgs = currentData.crowd_averages || {};
       let totalDiff = 0;
@@ -750,10 +809,15 @@
 
       // Determine Personality Badge
       let badge = "Wildcard Voter";
-      if (alignmentPct >= 80 && timeSec < 12) badge = "Certified Hive Mind";
+      if (alignmentPct === 100) badge = "100% Telepathic Match!";
+      else if (alignmentPct >= 80 && timeSec < 12) badge = "Certified Hive Mind";
       else if (alignmentPct >= 80) badge = "Calculated Consensus";
       else if (alignmentPct <= 40 && timeSec < 12) badge = "Pure Chaos Agent";
       else if (alignmentPct <= 40) badge = "Stubborn Contrarian";
+
+      // Trigger celebratory glow border on 100% match
+      const bannerEl = document.querySelector(".badge-banner");
+      bannerEl.classList.toggle("perfect-match", alignmentPct === 100);
 
       document.getElementById("badgeTitle").textContent = badge;
       document.getElementById("alignmentVal").textContent = alignmentPct + "%";
@@ -796,7 +860,10 @@
         }).catch(() => {});
       }
 
-      setTimeout(() => showScreen(resultsScreen), 220);
+      setTimeout(() => {
+        showScreen(resultsScreen);
+        if (alignmentPct === 100) launchConfetti();
+      }, 220);
     }
 
     startBtn.addEventListener("click", beginRound);
