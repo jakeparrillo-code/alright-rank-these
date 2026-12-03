@@ -38,7 +38,6 @@
       flex-direction: column;
     }
 
-    /* Header */
     header {
       background: var(--navy);
       color: #FFFFFF;
@@ -72,12 +71,11 @@
       text-align: center;
     }
 
-    /* Main Container */
     main {
       width: 100%;
       max-width: 540px;
       margin: 0 auto;
-      padding: 1.25rem 1rem 2rem;
+      padding: 1.25rem 1rem 1.5rem;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -93,7 +91,6 @@
       display: flex;
     }
 
-    /* Start Screen */
     .start-card {
       background: var(--card);
       border: 2px solid var(--navy);
@@ -168,7 +165,6 @@
       margin-top: 0.75rem;
     }
 
-    /* Game Screen */
     .topic-header {
       margin-bottom: 1rem;
     }
@@ -194,7 +190,6 @@
       margin-top: 0.25rem;
     }
 
-    /* Ranking Slots (1 to 5) */
     .slots-list {
       display: flex;
       flex-direction: column;
@@ -249,7 +244,6 @@
       font-weight: 600;
     }
 
-    /* Draggable / Tappable Chip */
     .chip {
       flex: 1;
       display: flex;
@@ -277,7 +271,6 @@
       padding-left: 0.5rem;
     }
 
-    /* Unranked Pool */
     .pool-label {
       font-size: 0.75rem;
       font-weight: 800;
@@ -304,7 +297,6 @@
       color: #FFFFFF !important;
     }
 
-    /* Results Screen */
     .results-card {
       background: var(--card);
       border: 2px solid var(--navy);
@@ -321,6 +313,26 @@
       text-align: center;
       margin-bottom: 1.25rem;
       border-bottom: 4px solid var(--orange);
+    }
+
+    @keyframes celebratePop {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.04); box-shadow: 0 0 28px rgba(255, 95, 5, 0.55); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+
+    .badge-banner.perfect-match {
+      animation: celebratePop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      border: 2px solid var(--orange);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
     }
 
     .badge-title {
@@ -430,26 +442,6 @@
       color: var(--navy);
       font-weight: 800;
     }
-
-    @keyframes celebratePop {
-      0% { transform: scale(0.92); }
-      45% { transform: scale(1.04); box-shadow: 0 0 28px rgba(255, 95, 5, 0.55); }
-      100% { transform: scale(1); box-shadow: none; }
-    }
-
-    .badge-banner.perfect-match {
-      animation: celebratePop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      border: 2px solid var(--orange);
-    }
-
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9999;
-    }
   </style>
 </head>
 <body>
@@ -460,7 +452,6 @@
   </header>
 
   <main>
-    <!-- 1. Start Screen -->
     <section id="startScreen" class="screen active">
       <div class="start-card">
         <div class="kicker">5 Choices &bull; Timed</div>
@@ -470,7 +461,6 @@
       </div>
     </section>
 
-    <!-- 2. Active Ranking Screen -->
     <section id="gameScreen" class="screen">
       <div class="topic-header">
         <div class="topic-label">Rank 1 (Best) to 5 (Worst)</div>
@@ -490,7 +480,6 @@
       <div class="pool-list" id="poolContainer"></div>
     </section>
 
-    <!-- 3. Results Screen -->
     <section id="resultsScreen" class="screen">
       <div class="results-card">
         <div class="badge-banner">
@@ -518,16 +507,12 @@
       </div>
     </section>
   </main>
-</main>
 
-  <footer>A Web project by <span><a href="https://blog.jakeparrillo.com">Jake Parrillo</a></span>.</footer>
+  <footer>A Web project by <span>Jake Parrillo</span>.</footer>
 
   <script>
-  <script>
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW:
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOI4k2VyDuZB1EVHcHqA-VtCgBVGGMbo5yJbxTr28PpvJ-yfNOTnHhF4_UVC5EoOKD/exec";
+    const SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
-    // Instant fallback topics so the page works immediately even before Google Sheets is connected
     const FALLBACK_TOPICS = [
       {
         topic: {
@@ -554,7 +539,6 @@
     let timerInterval = null;
     let lastResultSummary = "";
 
-    // DOM Elements
     const startScreen = document.getElementById("startScreen");
     const gameScreen = document.getElementById("gameScreen");
     const resultsScreen = document.getElementById("resultsScreen");
@@ -565,7 +549,6 @@
     const poolContainer = document.getElementById("poolContainer");
     const poolLabel = document.getElementById("poolLabel");
 
-    // Prefetch topic immediately on page load for zero-lag start
     async function fetchTopic() {
       if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) {
         return FALLBACK_TOPICS[Math.floor(Math.random() * FALLBACK_TOPICS.length)];
@@ -608,11 +591,9 @@
       startBtn.disabled = true;
       currentData = prefetchedData || await fetchTopic();
       prefetchedData = null;
-      // Prefetch next round in background
       fetchTopic().then(data => { prefetchedData = data; });
 
       slots = [null, null, null, null, null];
-      // Shuffle items so starting order doesn't bias the user
       pool = [...currentData.topic.items].sort(() => Math.random() - 0.5);
 
       topicTitle.textContent = currentData.topic.category_title;
@@ -627,257 +608,4 @@
       const placeholders = ["#1 Top Pick", "#2 Runner-Up", "#3 Solid Middle", "#4 Meh", "#5 Dead Last"];
 
       slotEls.forEach((slotEl, idx) => {
-        const item = slots[idx];
-        slotEl.innerHTML = `<span class="slot-num">${idx + 1}</span>`;
-        if (item) {
-          slotEl.classList.add("filled");
-          const chip = createChip(item, "slot", idx);
-          slotEl.appendChild(chip);
-        } else {
-          slotEl.classList.remove("filled");
-          const ph = document.createElement("span");
-          ph.className = "slot-placeholder";
-          ph.textContent = placeholders[idx];
-          slotEl.appendChild(ph);
-        }
-      });
-
-      poolContainer.innerHTML = "";
-      poolLabel.style.display = pool.length ? "block" : "none";
-      pool.forEach((item, idx) => {
-        poolContainer.appendChild(createChip(item, "pool", idx));
-      });
-    }
-
-    function createChip(label, source, index) {
-      const chip = document.createElement("div");
-      chip.className = "chip";
-      chip.innerHTML = `<span>${label}</span><span class="chip-grip">&#8942;&#8942;</span>`;
-
-      let startX = 0, startY = 0, moved = false, clone = null;
-
-      chip.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        startX = e.clientX;
-        startY = e.clientY;
-        moved = false;
-
-        const rect = chip.getBoundingClientRect();
-        clone = chip.cloneNode(true);
-        clone.classList.add("dragging-clone");
-        clone.style.width = rect.width + "px";
-        clone.style.left = rect.left + "px";
-        clone.style.top = rect.top + "px";
-        document.body.appendChild(clone);
-
-        const offsetX = e.clientX - rect.left;
-        const offsetY = e.clientY - rect.top;
-
-        function onMove(ev) {
-          if (Math.abs(ev.clientX - startX) > 6 || Math.abs(ev.clientY - startY) > 6) {
-            moved = true;
-          }
-          clone.style.left = (ev.clientX - offsetX) + "px";
-          clone.style.top = (ev.clientY - offsetY) + "px";
-
-          // Highlight hovered slot
-          slotsContainer.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
-          const targetSlot = getSlotUnderPoint(ev.clientX, ev.clientY);
-          if (targetSlot) targetSlot.classList.add("drag-over");
-        }
-
-        function onUp(ev) {
-          document.removeEventListener("pointermove", onMove);
-          document.removeEventListener("pointerup", onUp);
-          slotsContainer.querySelectorAll(".slot").forEach(s => s.classList.remove("drag-over"));
-          if (clone) clone.remove();
-
-          if (!moved) {
-            // Tap behavior: move to next open slot, or return to pool if already slotted
-            if (source === "pool") {
-              const firstEmpty = slots.indexOf(null);
-              if (firstEmpty !== -1) {
-                slots[firstEmpty] = label;
-                pool.splice(index, 1);
-              }
-            } else {
-              slots[index] = null;
-              pool.push(label);
-            }
-          } else {
-            const targetSlot = getSlotUnderPoint(ev.clientX, ev.clientY);
-            if (targetSlot) {
-              const targetIdx = Number(targetSlot.dataset.slot);
-              const existingInTarget = slots[targetIdx];
-
-              if (source === "pool") {
-                slots[targetIdx] = label;
-                pool.splice(index, 1);
-                if (existingInTarget) pool.push(existingInTarget);
-              } else {
-                // Swap two slots
-                slots[targetIdx] = label;
-                slots[index] = existingInTarget;
-              }
-            } else if (source === "slot") {
-              // Dragged outside slots -> return to pool
-              slots[index] = null;
-              pool.push(label);
-            }
-          }
-
-          renderBoard();
-          checkCompletion();
-        }
-
-        document.addEventListener("pointermove", onMove);
-        document.addEventListener("pointerup", onUp);
-      });
-
-      return chip;
-    }
-
-    function getSlotUnderPoint(x, y) {
-      const slotEls = slotsContainer.querySelectorAll(".slot");
-      for (const s of slotEls) {
-        const r = s.getBoundingClientRect();
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-          return s;
-        }
-      }
-      return null;
-    }
-
-    function checkCompletion() {
-      if (slots.every(item => item !== null)) {
-        const elapsed = stopTimer();
-        finishRound(elapsed);
-      }
-    }
-function launchConfetti() {
-      const canvas = document.createElement("canvas");
-      canvas.id = "confettiCanvas";
-      document.body.appendChild(canvas);
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const colors = ["#FF5F05", "#13294B", "#FFFFFF", "#FF8A3D", "#2B5494"];
-      const pieces = Array.from({ length: 90 }, () => ({
-        x: canvas.width * (0.2 + Math.random() * 0.6),
-        y: canvas.height * 0.45,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -Math.random() * 14 - 4,
-        size: Math.random() * 7 + 5,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rot: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 12
-      }));
-
-      let frame = 0;
-      function tick() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        pieces.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.45; // gravity
-          p.rot += p.vRot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rot * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-          ctx.restore();
-        });
-        if (++frame < 130) requestAnimationFrame(tick);
-        else canvas.remove();
-      }
-      requestAnimationFrame(tick);
-    }
-    function finishRound(timeSec) {
-      const avgs = currentData.crowd_averages || {};
-      let totalDiff = 0;
-
-      slots.forEach((item, idx) => {
-        const userRank = idx + 1;
-        const crowdAvg = avgs[item] !== undefined ? avgs[item] : 3.0;
-        totalDiff += Math.abs(userRank - crowdAvg);
-      });
-
-      // Max possible rank distance across 5 items is 12
-      const alignmentPct = Math.max(0, Math.min(100, Math.round((1 - totalDiff / 12) * 100)));
-
-      // Determine Personality Badge
-      let badge = "Wildcard Voter";
-      if (alignmentPct === 100) badge = "100% Telepathic Match!";
-      else if (alignmentPct >= 80 && timeSec < 12) badge = "Certified Hive Mind";
-      else if (alignmentPct >= 80) badge = "Calculated Consensus";
-      else if (alignmentPct <= 40 && timeSec < 12) badge = "Pure Chaos Agent";
-      else if (alignmentPct <= 40) badge = "Stubborn Contrarian";
-
-      // Trigger celebratory glow border on 100% match
-      const bannerEl = document.querySelector(".badge-banner");
-      bannerEl.classList.toggle("perfect-match", alignmentPct === 100);
-
-      document.getElementById("badgeTitle").textContent = badge;
-      document.getElementById("alignmentVal").textContent = alignmentPct + "%";
-      document.getElementById("timeVal").textContent = timeSec.toFixed(1) + "s";
-      document.getElementById("resultsTopicLabel").textContent = currentData.topic.category_title;
-
-      const listEl = document.getElementById("comparisonList");
-      listEl.innerHTML = "";
-      slots.forEach((item, idx) => {
-        const crowdAvg = avgs[item] !== undefined ? Number(avgs[item]).toFixed(1) : "3.0";
-        const row = document.createElement("div");
-        row.className = "result-row";
-        row.innerHTML = `
-          <div class="result-item-left">
-            <span class="result-rank-badge">${idx + 1}</span>
-            <span>${item}</span>
-          </div>
-          <span class="crowd-tag">Crowd #${crowdAvg}</span>
-        `;
-        listEl.appendChild(row);
-      });
-
-      lastResultSummary =
-        `Alright, rank these: ${currentData.topic.category_title}\n` +
-        `${badge} • ${alignmentPct}% Aligned • ${timeSec.toFixed(1)}s\n\n` +
-        slots.map((item, i) => `${i + 1}. ${item}`).join("\n");
-
-      // Fire-and-forget POST to Google Sheet
-      if (SCRIPT_URL && !SCRIPT_URL.startsWith("PASTE_")) {
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            topic_id: currentData.topic.topic_id,
-            ranking: slots,
-            time_seconds: timeSec,
-            alignment_pct: alignmentPct
-          })
-        }).catch(() => {});
-      }
-
-      setTimeout(() => {
-        showScreen(resultsScreen);
-        if (alignmentPct === 100) launchConfetti();
-      }, 220);
-    }
-
-   startBtn.addEventListener("click", beginRound);
-    document.getElementById("nextBtn").addEventListener("click", beginRound);
-
-    document.getElementById("shareBtn").addEventListener("click", async (e) => {
-      try {
-        await navigator.clipboard.writeText(lastResultSummary);
-        e.target.textContent = "Copied to Clipboard!";
-        setTimeout(() => { e.target.textContent = "Copy Results for Group Chat"; }, 2000);
-      } catch {
-        alert(lastResultSummary);
-      }
-    });
-  </script>
-</body>
-</html>
+        const item = slots
