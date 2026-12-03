@@ -336,6 +336,18 @@
       border: 2px solid var(--orange);
     }
 
+    .deck-complete-banner {
+      background: var(--orange-soft);
+      border: 1.5px solid var(--orange);
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 0.9rem;
+    }
+
     #confettiCanvas {
       position: fixed;
       inset: 0;
@@ -448,9 +460,15 @@
       color: var(--muted);
     }
 
-    footer span {
+    footer a {
       color: var(--navy);
       font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    footer a:hover {
+      color: var(--orange);
     }
   </style>
 </head>
@@ -506,6 +524,10 @@
           </div>
         </div>
 
+        <div id="deckCompleteBanner" class="deck-complete-banner" style="display: none;">
+          You've ranked every topic on the board! Keep playing to cycle back through.
+        </div>
+
         <div class="comparison-header">
           <span id="resultsTopicLabel">Your Ranking</span>
           <span>Crowd Avg</span>
@@ -518,12 +540,12 @@
     </section>
   </main>
 
-  <footer>A Web project by <a href="https://blog.jakeparrillo.com">Jake Parrillo</a>.<br>Thinking of having a <a href="https//:www.holidayweekendwedding.com">holiday weekend wedding</a>?</footer>
+  <footer>A Web project by <a href="https://blog.jakeparrillo.com"">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding?</a>.</footer>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOI4k2VyDuZB1EVHcHqA-VtCgBVGGMbo5yJbxTr28PpvJ-yfNOTnHhF4_UVC5EoOKD/exec";
     const SITE_URL = "https://alrightrankthese.com";
-    const CACHE_KEY = "art_topics_cache_v1";
+    const CACHE_KEY = "art_topics_cache_v2";
 
     const FALLBACK_TOPICS = [
       {
@@ -545,6 +567,7 @@
 
     let topicDeck = [];
     let playedIds = new Set();
+    let completedFullDeck = false;
     let currentData = null;
     let slots = [null, null, null, null, null];
     let pool = [];
@@ -563,6 +586,7 @@
     const poolLabel = document.getElementById("poolLabel");
 
     try {
+      localStorage.removeItem("art_topics_cache_v1");
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
       if (Array.isArray(cached) && cached.length) topicDeck = cached;
     } catch {}
@@ -573,7 +597,7 @@
         return;
       }
       try {
-        const res = await fetch(SCRIPT_URL);
+        const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         if (Array.isArray(json.topics) && json.topics.length) {
           topicDeck = json.topics;
@@ -592,12 +616,16 @@
     function pickNextTopic() {
       const deck = topicDeck.length ? topicDeck : FALLBACK_TOPICS;
       let unplayed = deck.filter(t => !playedIds.has(t.topic.topic_id));
+      completedFullDeck = false;
       if (!unplayed.length) {
         playedIds.clear();
         unplayed = deck;
       }
       const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
       playedIds.add(chosen.topic.topic_id);
+      if (playedIds.size >= deck.length) {
+        completedFullDeck = true;
+      }
       return chosen;
     }
 
@@ -841,6 +869,11 @@
 
       const bannerEl = document.querySelector(".badge-banner");
       bannerEl.classList.toggle("perfect-match", isHighAlignment);
+
+      const deckBannerEl = document.getElementById("deckCompleteBanner");
+      if (deckBannerEl) {
+        deckBannerEl.style.display = completedFullDeck ? "block" : "none";
+      }
 
       document.getElementById("badgeTitle").textContent = badge;
       document.getElementById("alignmentVal").textContent = alignmentPct + "%";
