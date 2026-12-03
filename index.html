@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Alright, rank these.</title>
   <meta name="description" content="Rank five things against the clock and see how aligned you are with the crowd.">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <style>
     :root {
       --navy: #13294B;
@@ -52,6 +54,12 @@
       font-size: 1.25rem;
       font-weight: 900;
       letter-spacing: -0.02em;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand:hover {
+      opacity: 0.9;
     }
 
     .brand span {
@@ -447,7 +455,7 @@
 <body>
 
   <header>
-    <div class="brand">Alright, <span>rank these.</span></div>
+    <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Return to home screen">Alright, <span>rank these.</span></div>
     <div class="timer-pill" id="timerDisplay">0.0s</div>
   </header>
 
@@ -511,8 +519,9 @@
   <footer>A Web project by <span>Jake Parrillo</span>.</footer>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOI4k2VyDuZB1EVHcHqA-VtCgBVGGMbo5yJbxTr28PpvJ-yfNOTnHhF4_UVC5EoOKD/exec";
+    const SCRIPT_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
     const SITE_URL = "https://alrightrankthese.com";
+    const CACHE_KEY = "art_topics_cache_v1";
 
     const FALLBACK_TOPICS = [
       {
@@ -532,7 +541,8 @@
       }
     ];
 
-    let prefetchedData = null;
+    let topicDeck = [];
+    let playedIds = new Set();
     let currentData = null;
     let slots = [null, null, null, null, null];
     let pool = [];
@@ -550,27 +560,56 @@
     const poolContainer = document.getElementById("poolContainer");
     const poolLabel = document.getElementById("poolLabel");
 
-    async function fetchTopic() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (Array.isArray(cached) && cached.length) topicDeck = cached;
+    } catch {}
+
+    async function refreshTopicsFromServer() {
       if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) {
-        return FALLBACK_TOPICS[Math.floor(Math.random() * FALLBACK_TOPICS.length)];
+        topicDeck = FALLBACK_TOPICS;
+        return;
       }
       try {
         const res = await fetch(SCRIPT_URL);
         const json = await res.json();
-        if (json && json.topic) return json;
+        if (Array.isArray(json.topics) && json.topics.length) {
+          topicDeck = json.topics;
+          try { localStorage.setItem(CACHE_KEY, JSON.stringify(topicDeck)); } catch {}
+        } else if (json && json.topic) {
+          topicDeck = [json];
+        }
       } catch (e) {
-        console.warn("Using fallback topic:", e);
+        console.warn("Using cached/fallback topics:", e);
+        if (!topicDeck.length) topicDeck = FALLBACK_TOPICS;
       }
-      return FALLBACK_TOPICS[0];
     }
 
-    (async () => {
-      prefetchedData = await fetchTopic();
-    })();
+    const initialLoadPromise = refreshTopicsFromServer();
+
+    function pickNextTopic() {
+      const deck = topicDeck.length ? topicDeck : FALLBACK_TOPICS;
+      let unplayed = deck.filter(t => !playedIds.has(t.topic.topic_id));
+      if (!unplayed.length) {
+        playedIds.clear();
+        unplayed = deck;
+      }
+      const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
+      playedIds.add(chosen.topic.topic_id);
+      return chosen;
+    }
 
     function showScreen(screenEl) {
       [startScreen, gameScreen, resultsScreen].forEach(s => s.classList.remove("active"));
       screenEl.classList.add("active");
+    }
+
+    function goHome() {
+      clearInterval(timerInterval);
+      timerDisplay.textContent = "0.0s";
+      startBtn.disabled = false;
+      startBtn.textContent = "Give Me a Topic →";
+      showScreen(startScreen);
     }
 
     function startTimer() {
@@ -589,11 +628,14 @@
     }
 
     async function beginRound() {
-      startBtn.disabled = true;
-      currentData = prefetchedData || await fetchTopic();
-      prefetchedData = null;
-      fetchTopic().then(data => { prefetchedData = data; });
+      if (!topicDeck.length) {
+        startBtn.disabled = true;
+        startBtn.textContent = "Loading Topics...";
+        await initialLoadPromise;
+        startBtn.textContent = "Give Me a Topic →";
+      }
 
+      currentData = pickNextTopic();
       slots = [null, null, null, null, null];
       pool = [...currentData.topic.items].sort(() => Math.random() - 0.5);
 
@@ -843,6 +885,15 @@
         if (alignmentPct === 100) launchConfetti();
       }, 220);
     }
+
+    const brandHome = document.getElementById("brandHome");
+    brandHome.addEventListener("click", goHome);
+    brandHome.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        goHome();
+      }
+    });
 
     startBtn.addEventListener("click", beginRound);
     document.getElementById("nextBtn").addEventListener("click", beginRound);
