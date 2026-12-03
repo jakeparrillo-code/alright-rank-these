@@ -7,7 +7,6 @@
   <meta name="description" content="Rank five things against the clock and see how aligned you are with the crowd.">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313294B'/%3E%3Crect x='14' y='15' width='36' height='9' rx='4.5' fill='%23FF5F05'/%3E%3Crect x='14' y='28' width='26' height='9' rx='4.5' fill='%23FFFFFF'/%3E%3Crect x='14' y='41' width='17' height='9' rx='4.5' fill='%23B8C7DC'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313294B'/%3E%3Crect x='14' y='15' width='36' height='9' rx='4.5' fill='%23FF5F05'/%3E%3Crect x='14' y='28' width='26' height='9' rx='4.5' fill='%23FFFFFF'/%3E%3Crect x='14' y='41' width='17' height='9' rx='4.5' fill='%23B8C7DC'/%3E%3C/svg%3E">
   <style>
@@ -830,16 +829,18 @@
       });
 
       const alignmentPct = Math.max(0, Math.min(100, Math.round((1 - totalDiff / 12) * 100)));
+      const isHighAlignment = alignmentPct > 90;
 
       let badge = "Wildcard Voter";
       if (alignmentPct === 100) badge = "100% Telepathic Match!";
+      else if (isHighAlignment) badge = "In Lockstep With the Crowd!";
       else if (alignmentPct >= 80 && timeSec < 12) badge = "Certified Hive Mind";
       else if (alignmentPct >= 80) badge = "Calculated Consensus";
       else if (alignmentPct <= 40 && timeSec < 12) badge = "Pure Chaos Agent";
       else if (alignmentPct <= 40) badge = "Stubborn Contrarian";
 
       const bannerEl = document.querySelector(".badge-banner");
-      bannerEl.classList.toggle("perfect-match", alignmentPct === 100);
+      bannerEl.classList.toggle("perfect-match", isHighAlignment);
 
       document.getElementById("badgeTitle").textContent = badge;
       document.getElementById("alignmentVal").textContent = alignmentPct + "%";
@@ -885,7 +886,7 @@
 
       setTimeout(() => {
         showScreen(resultsScreen);
-        if (alignmentPct === 100) launchConfetti();
+        if (isHighAlignment) launchConfetti();
       }, 220);
     }
 
@@ -904,6 +905,8 @@
     document.getElementById("shareBtn").addEventListener("click", async (e) => {
       const btn = e.target;
       const defaultLabel = "Share My Hot Takes in the Group Chat";
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
       try {
         if (navigator.share) {
           await navigator.share({
@@ -912,19 +915,29 @@
           });
           btn.textContent = "Shared!";
         } else {
-          await navigator.clipboard.writeText(lastResultSummary);
-          btn.textContent = "Hot Takes Copied!";
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(lastResultSummary).catch(() => {});
+          }
+          if (isMobile) {
+            btn.textContent = "Opening Messages...";
+            window.location.href = `sms:?&body=${encodeURIComponent(lastResultSummary)}`;
+          } else {
+            btn.textContent = "Hot Takes Copied!";
+          }
         }
       } catch (err) {
         if (err && err.name !== "AbortError") {
-          try {
-            await navigator.clipboard.writeText(lastResultSummary);
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(lastResultSummary).catch(() => {});
+          }
+          if (isMobile) {
+            window.location.href = `sms:?&body=${encodeURIComponent(lastResultSummary)}`;
+          } else {
             btn.textContent = "Hot Takes Copied!";
-          } catch {
-            alert(lastResultSummary);
           }
         }
       }
+
       setTimeout(() => { btn.textContent = defaultLabel; }, 2000);
     });
   </script>
