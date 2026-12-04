@@ -310,6 +310,11 @@
       color: var(--navy);
     }
 
+    .today-preview-title.is-loading {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
     .btn-primary {
       width: 100%;
       background: var(--orange);
@@ -809,11 +814,11 @@
         <div class="kicker" id="dailyKicker">Daily Ranking &bull; 5 Choices</div>
         <h1 id="startHeading">Trust your gut.<br>Beat the clock.</h1>
         <p id="startSubcopy">Rank today's five items from 1 to 5 against the clock. Once you lock in today's ranking, all previous days unlock.</p>
-        <div class="today-preview" id="todayPreviewBox" style="display: none;">
-          <div class="today-preview-lbl" id="todayPreviewDate">Today's Board</div>
-          <div class="today-preview-title" id="todayPreviewTitle"></div>
+        <div class="today-preview" id="todayPreviewBox">
+          <div class="today-preview-lbl" id="todayPreviewDate">Today's Topic</div>
+          <div class="today-preview-title is-loading" id="todayPreviewTitle">Loading today's topic...</div>
         </div>
-        <button id="startBtn" class="btn-primary">Play Today's Topic &rarr;</button>
+        <button id="startBtn" class="btn-primary" disabled>Loading Today's Topic...</button>
         <button id="startArchiveBtn" class="btn-secondary" style="display: none;">Browse Previous Days &rarr;</button>
       </div>
     </section>
@@ -909,6 +914,7 @@
 
     let topicDeck = [];
     let serverTodayStr = getLocalTodayStr();
+    let hasFreshNetworkData = false;
     let completedMap = {};
     let currentData = null;
     let slots = [null, null, null, null, null];
@@ -988,7 +994,8 @@
     }
 
     function getEligibleDeck() {
-      const raw = topicDeck.length ? topicDeck : FALLBACK_TOPICS;
+      const raw = topicDeck.length ? topicDeck : (hasFreshNetworkData ? FALLBACK_TOPICS : []);
+      if (!raw.length) return [];
       const today = serverTodayStr || getLocalTodayStr();
       const filtered = raw.filter(entry => {
         const d = entry.topic && entry.topic.publish_date;
@@ -1005,8 +1012,13 @@
 
     function getTodaysTopic() {
       const deck = getEligibleDeck();
+      if (!deck.length) return null;
       const today = serverTodayStr || getLocalTodayStr();
-      return deck.find(t => t.topic.publish_date === today) || deck[0];
+      const exactToday = deck.find(t => t.topic.publish_date === today);
+      if (exactToday) return exactToday;
+      // Avoid flashing an old cached topic before the network fetch resolves
+      if (!hasFreshNetworkData) return null;
+      return deck[0];
     }
 
     function isTodayCompleted() {
@@ -1017,7 +1029,24 @@
     function updateStartScreenUI() {
       syncHolidayEdition();
       const todayItem = getTodaysTopic();
-      if (!todayItem) return;
+      const previewTitleEl = document.getElementById("todayPreviewTitle");
+
+      if (!todayItem) {
+        const dateLabel = formatDisplayDate(serverTodayStr);
+        document.getElementById("dailyKicker").textContent = isHolidayEditionActive()
+          ? `Holiday Edition • ${dateLabel}`
+          : `Daily Ranking • ${dateLabel}`;
+        document.getElementById("todayPreviewDate").textContent = `Today's Topic • ${dateLabel}`;
+        previewTitleEl.textContent = "Loading today's topic...";
+        previewTitleEl.classList.add("is-loading");
+        startBtn.disabled = true;
+        startBtn.textContent = "Loading Today's Topic...";
+        startArchiveBtn.style.display = "none";
+        return;
+      }
+
+      previewTitleEl.classList.remove("is-loading");
+      startBtn.disabled = false;
 
       const dateLabel = todayItem.topic.publish_date
         ? formatDisplayDate(todayItem.topic.publish_date)
@@ -1030,7 +1059,7 @@
       document.getElementById("todayPreviewBox").style.display = "block";
       document.getElementById("todayPreviewDate").textContent =
         todayItem.topic.publish_date === serverTodayStr ? `Today's Topic • ${dateLabel}` : `Latest Topic • ${dateLabel}`;
-      document.getElementById("todayPreviewTitle").textContent = todayItem.topic.category_title;
+      previewTitleEl.textContent = todayItem.topic.category_title;
 
       const doneToday = Boolean(completedMap[todayItem.topic.topic_id]);
       if (doneToday) {
@@ -1052,6 +1081,7 @@
     async function refreshTopicsFromServer() {
       if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) {
         topicDeck = FALLBACK_TOPICS;
+        hasFreshNetworkData = true;
         updateStartScreenUI();
         return;
       }
@@ -1068,8 +1098,10 @@
       } catch (e) {
         console.warn("Using cached/fallback topics:", e);
         if (!topicDeck.length) topicDeck = FALLBACK_TOPICS;
+      } finally {
+        hasFreshNetworkData = true;
+        updateStartScreenUI();
       }
-      updateStartScreenUI();
     }
 
     const initialLoadPromise = refreshTopicsFromServer();
@@ -1083,7 +1115,6 @@
     function goHome() {
       clearInterval(timerInterval);
       timerDisplay.textContent = "0.0s";
-      startBtn.disabled = false;
       updateStartScreenUI();
       showScreen(startScreen);
     }
@@ -1104,13 +1135,14 @@
     }
 
     async function openTopic(topicEntry) {
-      if (!topicDeck.length) {
+      if (!topicEntry && !getTodaysTopic()) {
         startBtn.disabled = true;
-        startBtn.textContent = "Loading Topic...";
+        startBtn.textContent = "Loading Today's Topic...";
         await initialLoadPromise;
       }
 
       const target = topicEntry || getTodaysTopic();
+      if (!target) return;
       currentData = target;
       startBtn.disabled = false;
 
