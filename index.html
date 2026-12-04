@@ -672,7 +672,7 @@
         <div id="comparisonList"></div>
 
         <button id="shareBtn" class="btn-primary" style="margin-top: 1rem;">Share My Hot Takes in the Group Chat</button>
-        <button id="nextUnplayedBtn" class="btn-secondary" style="display: none;">Play Next Unranked Day &rarr;</button>
+        <button id="nextUnplayedBtn" class="btn-secondary" style="display: none;">Rank Yesterday's Topic &rarr;</button>
         <button id="archiveBtn" class="btn-ghost">Browse All Previous Days</button>
       </div>
     </section>
@@ -690,7 +690,7 @@
     </section>
   </main>
 
-  <footer>A Web project by <a href="https://your-link-here.com" target="_blank" rel="noopener noreferrer">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding</a>?</footer>
+  <footer>A Web project by <a href="https://your-link-here.com" target="_blank" rel="noopener noreferrer">Jake Parrillo</a>.</footer>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVnsUxNRnQ2UfGn-q744LIxwWd8LWHImMOVd9H3OL3KMOJjqctSg5jnXKGY10dVGbP/exec";
@@ -746,6 +746,15 @@
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
+    }
+
+    function getYesterdayStr(todayStr) {
+      const [y, m, d] = (todayStr || getLocalTodayStr()).split("-").map(Number);
+      const dt = new Date(y, m - 1, d - 1);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
     }
 
     function formatDisplayDate(dateStr) {
@@ -898,7 +907,6 @@
       currentData = target;
       startBtn.disabled = false;
 
-      // If this date/topic was already completed, show saved results directly
       const existing = completedMap[target.topic.topic_id];
       if (existing && Array.isArray(existing.slots) && existing.slots.length === 5) {
         slots = [...existing.slots];
@@ -1181,10 +1189,17 @@
         archiveBtn.style.display = "block";
         if (nextUnplayed) {
           nextUnplayedBtn.style.display = "block";
-          const nextDateTag = nextUnplayed.topic.publish_date
-            ? ` (${formatShortDate(nextUnplayed.topic.publish_date)})`
-            : "";
-          nextUnplayedBtn.textContent = `Play Next Unranked Day${nextDateTag} →`;
+          const yesterdayStr = getYesterdayStr(serverTodayStr || getLocalTodayStr());
+          const nextDate = nextUnplayed.topic.publish_date;
+
+          if (nextDate === yesterdayStr) {
+            nextUnplayedBtn.textContent = "Rank Yesterday's Topic →";
+          } else if (nextDate) {
+            nextUnplayedBtn.textContent = `Rank ${formatShortDate(nextDate)}'s Topic →`;
+          } else {
+            nextUnplayedBtn.textContent = "Rank Previous Topic →";
+          }
+
           nextUnplayedBtn.onclick = () => openTopic(nextUnplayed);
         } else {
           nextUnplayedBtn.style.display = "none";
