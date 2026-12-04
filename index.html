@@ -540,12 +540,13 @@
     </section>
   </main>
 
-  <footer>A Web project by <a href="https://blog.jakeparrillo.com"">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding?</a>.</footer>
+  <footer>A Web project by <a href="https://your-link-here.com" target="_blank" rel="noopener noreferrer">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding</a>?</footer>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOI4k2VyDuZB1EVHcHqA-VtCgBVGGMbo5yJbxTr28PpvJ-yfNOTnHhF4_UVC5EoOKD/exec";
     const SITE_URL = "https://alrightrankthese.com";
     const CACHE_KEY = "art_topics_cache_v2";
+    const PLAYED_KEY = "art_played_ids_v1";
 
     const FALLBACK_TOPICS = [
       {
@@ -589,7 +590,15 @@
       localStorage.removeItem("art_topics_cache_v1");
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
       if (Array.isArray(cached) && cached.length) topicDeck = cached;
+      const savedPlayed = JSON.parse(localStorage.getItem(PLAYED_KEY) || "[]");
+      if (Array.isArray(savedPlayed)) playedIds = new Set(savedPlayed);
     } catch {}
+
+    function savePlayedIds() {
+      try {
+        localStorage.setItem(PLAYED_KEY, JSON.stringify([...playedIds]));
+      } catch {}
+    }
 
     async function refreshTopicsFromServer() {
       if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) {
@@ -615,14 +624,22 @@
 
     function pickNextTopic() {
       const deck = topicDeck.length ? topicDeck : FALLBACK_TOPICS;
+      const validIds = new Set(deck.map(t => t.topic.topic_id));
+      playedIds = new Set([...playedIds].filter(id => validIds.has(id)));
+
       let unplayed = deck.filter(t => !playedIds.has(t.topic.topic_id));
       completedFullDeck = false;
+
       if (!unplayed.length) {
         playedIds.clear();
+        savePlayedIds();
         unplayed = deck;
       }
+
       const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
       playedIds.add(chosen.topic.topic_id);
+      savePlayedIds();
+
       if (playedIds.size >= deck.length) {
         completedFullDeck = true;
       }
@@ -896,11 +913,32 @@
         listEl.appendChild(row);
       });
 
+      const rankEmojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
+      let biggestGap = 0;
+      let biggestDisagreementLine = "";
+
+      slots.forEach((item, idx) => {
+        if (avgs[item] === undefined) return;
+        const userRank = idx + 1;
+        const crowdAvg = Number(avgs[item]);
+        const gap = Math.abs(userRank - crowdAvg);
+        if (gap > biggestGap) {
+          biggestGap = gap;
+          biggestDisagreementLine = `💀 Biggest disagreement: ${item} at #${userRank} (Crowd #${crowdAvg.toFixed(1)})\n`;
+        }
+      });
+
+      const disagreementText = (currentData.total_submissions > 0 && biggestGap >= 0.6)
+        ? biggestDisagreementLine
+        : "";
+
       lastResultSummary =
-        `Alright, rank these: ${currentData.topic.category_title}\n` +
+        `Alright, rank these:\n` +
+        `${currentData.topic.category_title}\n` +
         `${badge} (${alignmentPct}% aligned • ${timeSec.toFixed(1)}s)\n\n` +
-        slots.map((item, i) => `${i + 1}. ${item}`).join("\n") +
-        `\n\nArgue with me over #1\n` +
+        slots.map((item, i) => `${rankEmojis[i]} ${item}`).join("\n") +
+        `\n\n${disagreementText}` +
+        `Tell me why ${slots[0]} isn't #1:\n` +
         SITE_URL;
 
       if (SCRIPT_URL && !SCRIPT_URL.startsWith("PASTE_")) {
