@@ -47,11 +47,26 @@
     header {
       background: var(--navy);
       color: #FFFFFF;
-      padding: 0.75rem 1.25rem;
+      padding: 0.7rem 1.1rem;
       border-bottom: 4px solid var(--orange);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-lockup:hover {
+      opacity: 0.94;
     }
 
     .brand {
@@ -59,12 +74,6 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 0.16rem;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand:hover {
-      opacity: 0.92;
     }
 
     .brand-top {
@@ -88,6 +97,70 @@
       padding: 0.28rem 0.55rem;
       border-radius: 6px;
       box-shadow: 0 2px 0 var(--navy-dark);
+      white-space: nowrap;
+    }
+
+    /* Retro Holiday Sweater Patch Badge (Visible in December or ?holiday=1) */
+    .holiday-patch {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: #F7F1E1;
+      background-image:
+        radial-gradient(rgba(19, 41, 75, 0.09) 1px, transparent 1px),
+        radial-gradient(rgba(255, 95, 5, 0.09) 1px, transparent 1px);
+      background-size: 6px 6px;
+      background-position: 0 0, 3px 3px;
+      border: 2px solid #F7F1E1;
+      outline: 1.5px dashed var(--navy);
+      outline-offset: -3.5px;
+      border-radius: 8px;
+      padding: 0.22rem 0.48rem;
+      transform: rotate(3.5deg);
+      box-shadow: 0 3px 8px rgba(11, 25, 48, 0.42);
+      flex-shrink: 0;
+    }
+
+    body.holiday-edition .holiday-patch {
+      display: inline-flex;
+    }
+
+    .patch-motif {
+      font-size: 0.52rem;
+      line-height: 1;
+      letter-spacing: 0.14em;
+      color: #15803D;
+      font-weight: 900;
+    }
+
+    .patch-motif.top {
+      color: var(--navy);
+      margin-bottom: 0.12rem;
+    }
+
+    .patch-motif.bottom {
+      color: #166534;
+      margin-top: 0.12rem;
+    }
+
+    .patch-line-1 {
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.02;
+      color: var(--orange);
+      text-shadow: 0.5px 0.5px 0 rgba(19, 41, 75, 0.18);
+    }
+
+    .patch-line-2 {
+      font-size: 0.62rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.02;
+      color: var(--navy);
     }
 
     .timer-pill {
@@ -96,11 +169,12 @@
       color: #FFFFFF;
       font-variant-numeric: tabular-nums;
       font-weight: 800;
-      font-size: 1rem;
-      padding: 0.3rem 0.75rem;
+      font-size: 0.96rem;
+      padding: 0.28rem 0.7rem;
       border-radius: 999px;
-      min-width: 74px;
+      min-width: 70px;
       text-align: center;
+      flex-shrink: 0;
     }
 
     main {
@@ -625,14 +699,41 @@
     footer a:hover {
       color: var(--orange);
     }
+
+    @media (max-width: 380px) {
+      header {
+        padding: 0.65rem 0.75rem;
+      }
+      .brand-lockup {
+        gap: 0.45rem;
+      }
+      .brand-pill {
+        font-size: 0.86rem;
+        padding: 0.25rem 0.45rem;
+      }
+      .holiday-patch {
+        padding: 0.18rem 0.36rem;
+      }
+      .patch-line-1, .patch-line-2 {
+        font-size: 0.56rem;
+      }
+    }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Alright, rank these. Return to home screen">
-      <span class="brand-top">Alright,</span>
-      <span class="brand-pill">Rank These.</span>
+    <div class="brand-lockup" id="brandHome" role="button" tabindex="0" aria-label="Alright, rank these. Return to home screen">
+      <div class="brand">
+        <span class="brand-top">Alright,</span>
+        <span class="brand-pill">Rank These.</span>
+      </div>
+      <div class="holiday-patch" aria-label="Holiday Edition">
+        <span class="patch-motif top">&#10052; &#10022; &#10052;</span>
+        <span class="patch-line-1">Holiday</span>
+        <span class="patch-line-2">Edition</span>
+        <span class="patch-motif bottom">&#9650; &#9650; &#9650;</span>
+      </div>
     </div>
     <div class="timer-pill" id="timerDisplay">0.0s</div>
   </header>
@@ -771,6 +872,18 @@
       return `${y}-${m}-${day}`;
     }
 
+    function isHolidayEditionActive() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("holiday") === "1") return true;
+      if (params.get("holiday") === "0") return false;
+      const activeDate = serverTodayStr || getLocalTodayStr();
+      return activeDate.slice(5, 7) === "12";
+    }
+
+    function syncHolidayEdition() {
+      document.body.classList.toggle("holiday-edition", isHolidayEditionActive());
+    }
+
     function getYesterdayStr(todayStr) {
       const [y, m, d] = (todayStr || getLocalTodayStr()).split("-").map(Number);
       const dt = new Date(y, m - 1, d - 1);
@@ -800,6 +913,8 @@
       const savedCompleted = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "{}");
       if (savedCompleted && typeof savedCompleted === "object") completedMap = savedCompleted;
     } catch {}
+
+    syncHolidayEdition();
 
     function saveCompletedMap() {
       try {
@@ -835,6 +950,7 @@
     }
 
     function updateStartScreenUI() {
+      syncHolidayEdition();
       const todayItem = getTodaysTopic();
       if (!todayItem) return;
 
@@ -842,7 +958,10 @@
         ? formatDisplayDate(todayItem.topic.publish_date)
         : formatDisplayDate(serverTodayStr);
 
-      document.getElementById("dailyKicker").textContent = `Daily Ranking • ${dateLabel}`;
+      document.getElementById("dailyKicker").textContent = isHolidayEditionActive()
+        ? `Holiday Edition • ${dateLabel}`
+        : `Daily Ranking • ${dateLabel}`;
+
       document.getElementById("todayPreviewBox").style.display = "block";
       document.getElementById("todayPreviewDate").textContent =
         todayItem.topic.publish_date === serverTodayStr ? `Today's Topic • ${dateLabel}` : `Latest Topic • ${dateLabel}`;
@@ -1148,9 +1267,10 @@
       bannerEl.classList.toggle("perfect-match", isFreshSubmission && isHighAlignment);
 
       const pubDate = currentData.topic.publish_date;
+      const editionPrefix = isHolidayEditionActive() ? "Holiday Edition" : "Daily Ranking";
       document.getElementById("resultsDateLabel").textContent = pubDate
-        ? `Daily Ranking • ${formatDisplayDate(pubDate)}`
-        : "Daily Ranking";
+        ? `${editionPrefix} • ${formatDisplayDate(pubDate)}`
+        : editionPrefix;
       document.getElementById("badgeTitle").textContent = badge;
       document.getElementById("alignmentVal").textContent = alignmentPct + "%";
       document.getElementById("timeVal").textContent = Number(timeSec).toFixed(1) + "s";
@@ -1192,8 +1312,9 @@
         : "";
 
       const shareHeaderDate = pubDate ? ` • ${formatShortDate(pubDate)}` : "";
+      const holidayShareTag = isHolidayEditionActive() ? " 🎄" : "";
       lastResultSummary =
-        `Alright, rank these.${shareHeaderDate}\n` +
+        `Alright, rank these.${shareHeaderDate}${holidayShareTag}\n` +
         `${currentData.topic.category_title}\n` +
         `${badge} (${alignmentPct}% aligned • ${Number(timeSec).toFixed(1)}s)\n\n` +
         slots.map((item, i) => `${rankEmojis[i]} ${item}`).join("\n") +
