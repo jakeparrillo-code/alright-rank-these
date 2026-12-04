@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Alright, rank these.</title>
-  <meta name="description" content="Rank five things against the clock and see how aligned you are with the crowd.">
+  <meta name="description" content="One daily ranking against the clock. Lock in today's 1–5 order, compare with the crowd, and unlock past days.">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313294B'/%3E%3Crect x='14' y='15' width='36' height='9' rx='4.5' fill='%23FF5F05'/%3E%3Crect x='14' y='28' width='26' height='9' rx='4.5' fill='%23FFFFFF'/%3E%3Crect x='14' y='41' width='17' height='9' rx='4.5' fill='%23B8C7DC'/%3E%3C/svg%3E">
@@ -17,6 +17,8 @@
       --orange: #FF5F05;
       --orange-hover: #E04E00;
       --orange-soft: rgba(255, 95, 5, 0.12);
+      --green-soft: rgba(22, 163, 74, 0.12);
+      --green-text: #15803D;
       --bg: #F4F6F9;
       --card: #FFFFFF;
       --border: #D5DCE6;
@@ -135,7 +137,31 @@
     .start-card p {
       color: var(--muted);
       font-size: 1rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .today-preview {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.35rem;
+      text-align: left;
+    }
+
+    .today-preview-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--orange);
+      margin-bottom: 0.2rem;
+    }
+
+    .today-preview-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--navy);
     }
 
     .btn-primary {
@@ -145,7 +171,7 @@
       border: none;
       border-radius: var(--radius);
       padding: 1rem 1.25rem;
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--navy);
@@ -173,6 +199,19 @@
       font-weight: 700;
       cursor: pointer;
       margin-top: 0.75rem;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      background: transparent;
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.8rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.6rem;
     }
 
     .topic-header {
@@ -307,7 +346,7 @@
       color: #FFFFFF !important;
     }
 
-    .results-card {
+    .results-card, .archive-card {
       background: var(--card);
       border: 2px solid var(--navy);
       border-radius: 16px;
@@ -321,7 +360,7 @@
       border-radius: 12px;
       padding: 1.1rem;
       text-align: center;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.1rem;
       border-bottom: 4px solid var(--orange);
     }
 
@@ -336,16 +375,14 @@
       border: 2px solid var(--orange);
     }
 
-    .deck-complete-banner {
-      background: var(--orange-soft);
-      border: 1.5px solid var(--orange);
-      color: var(--navy);
-      border-radius: 10px;
-      padding: 0.65rem 0.85rem;
-      font-size: 0.85rem;
+    .date-pill-sub {
+      display: inline-block;
+      font-size: 0.72rem;
       font-weight: 800;
-      text-align: center;
-      margin-bottom: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #B8C7DC;
+      margin-bottom: 0.25rem;
     }
 
     #confettiCanvas {
@@ -401,6 +438,7 @@
       margin-bottom: 0.6rem;
       display: flex;
       justify-content: space-between;
+      gap: 0.5rem;
     }
 
     .result-row {
@@ -436,6 +474,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .result-row:first-of-type .result-rank-badge {
@@ -450,6 +489,102 @@
       padding: 0.2rem 0.55rem;
       border-radius: 6px;
       border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Archive Screen */
+    .archive-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .archive-title {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .archive-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      max-height: 62dvh;
+      overflow-y: auto;
+      padding-right: 0.15rem;
+    }
+
+    .archive-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 0.75rem 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .archive-item:hover {
+      border-color: var(--orange);
+      background: #FFFFFF;
+    }
+
+    .archive-item.is-today {
+      border-color: var(--navy);
+      background: #FFFFFF;
+    }
+
+    .archive-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .archive-date {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--orange);
+      margin-bottom: 0.15rem;
+    }
+
+    .archive-cat {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .archive-status {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .archive-status.done {
+      background: var(--green-soft);
+      color: var(--green-text);
+    }
+
+    .archive-status.play {
+      background: var(--orange-soft);
+      color: var(--orange-hover);
     }
 
     footer {
@@ -482,16 +617,21 @@
   <main>
     <section id="startScreen" class="screen active">
       <div class="start-card">
-        <div class="kicker">5 Choices &bull; Timed</div>
-        <h1>Trust your gut.<br>Beat the clock.</h1>
-        <p>Drag or tap five items into your 1&ndash;5 ranking. The instant you lock in #5, see how aligned you are with everyone else.</p>
-        <button id="startBtn" class="btn-primary">Give Me a Topic &rarr;</button>
+        <div class="kicker" id="dailyKicker">Daily Ranking &bull; 5 Choices</div>
+        <h1 id="startHeading">Trust your gut.<br>Beat the clock.</h1>
+        <p id="startSubcopy">Rank today's five items from 1 to 5 against the clock. Once you lock in today's ranking, all previous days unlock.</p>
+        <div class="today-preview" id="todayPreviewBox" style="display: none;">
+          <div class="today-preview-lbl" id="todayPreviewDate">Today's Board</div>
+          <div class="today-preview-title" id="todayPreviewTitle"></div>
+        </div>
+        <button id="startBtn" class="btn-primary">Play Today's Topic &rarr;</button>
+        <button id="startArchiveBtn" class="btn-secondary" style="display: none;">Browse Previous Days &rarr;</button>
       </div>
     </section>
 
     <section id="gameScreen" class="screen">
       <div class="topic-header">
-        <div class="topic-label">Rank 1 (Best) to 5 (Worst)</div>
+        <div class="topic-label" id="gameDateLabel">Rank 1 (Best) to 5 (Worst)</div>
         <h2 class="topic-title" id="topicTitle">Loading topic...</h2>
         <div class="hint-text">Tap an item to fill the next slot, or drag to reorder.</div>
       </div>
@@ -511,6 +651,7 @@
     <section id="resultsScreen" class="screen">
       <div class="results-card">
         <div class="badge-banner">
+          <div class="date-pill-sub" id="resultsDateLabel">Daily Ranking</div>
           <div class="badge-title" id="badgeTitle">Certified Hive Mind</div>
           <div class="metrics-row">
             <div class="metric-box">
@@ -524,10 +665,6 @@
           </div>
         </div>
 
-        <div id="deckCompleteBanner" class="deck-complete-banner" style="display: none;">
-          You've ranked every topic on the board! Keep playing to cycle back through.
-        </div>
-
         <div class="comparison-header">
           <span id="resultsTopicLabel">Your Ranking</span>
           <span>Crowd Avg</span>
@@ -535,7 +672,20 @@
         <div id="comparisonList"></div>
 
         <button id="shareBtn" class="btn-primary" style="margin-top: 1rem;">Share My Hot Takes in the Group Chat</button>
-        <button id="nextBtn" class="btn-secondary">Rank Another Topic &rarr;</button>
+        <button id="nextUnplayedBtn" class="btn-secondary" style="display: none;">Play Next Unranked Day &rarr;</button>
+        <button id="archiveBtn" class="btn-ghost">Browse All Previous Days</button>
+      </div>
+    </section>
+
+    <section id="archiveScreen" class="screen">
+      <div class="archive-card">
+        <div class="archive-header">
+          <h2 class="archive-title">Previous Days</h2>
+          <span class="kicker" id="archiveCountBadge" style="margin-bottom: 0;">0 / 0 Done</span>
+        </div>
+        <p class="archive-sub">Catch up on any past day back to Nov 14, 2026, or tap a completed day to view and share your ranking.</p>
+        <div class="archive-list" id="archiveList"></div>
+        <button id="archiveBackBtn" class="btn-ghost" style="margin-top: 0.9rem;">&larr; Back</button>
       </div>
     </section>
   </main>
@@ -543,17 +693,19 @@
   <footer>A Web project by <a href="https://your-link-here.com" target="_blank" rel="noopener noreferrer">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding</a>?</footer>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOI4k2VyDuZB1EVHcHqA-VtCgBVGGMbo5yJbxTr28PpvJ-yfNOTnHhF4_UVC5EoOKD/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVnsUxNRnQ2UfGn-q744LIxwWd8LWHImMOVd9H3OL3KMOJjqctSg5jnXKGY10dVGbP/exec";
     const SITE_URL = "https://alrightrankthese.com";
-    const CACHE_KEY = "art_topics_cache_v2";
-    const PLAYED_KEY = "art_played_ids_v1";
+    const CACHE_KEY = "art_daily_topics_v1";
+    const COMPLETED_KEY = "art_daily_completed_v1";
+    const ARCHIVE_START_DATE = "2026-11-14";
 
     const FALLBACK_TOPICS = [
       {
         topic: {
           topic_id: "candy-01",
           category_title: "Movie Theater Candy",
-          items: ["Twizzlers", "Swedish Fish", "Mike and Ikes", "Nerds Gummy Clusters", "Sour Patch Kids"]
+          items: ["Twizzlers", "Swedish Fish", "Mike and Ikes", "Nerds Gummy Clusters", "Sour Patch Kids"],
+          publish_date: getLocalTodayStr()
         },
         total_submissions: 42,
         crowd_averages: {
@@ -567,8 +719,8 @@
     ];
 
     let topicDeck = [];
-    let playedIds = new Set();
-    let completedFullDeck = false;
+    let serverTodayStr = getLocalTodayStr();
+    let completedMap = {};
     let currentData = null;
     let slots = [null, null, null, null, null];
     let pool = [];
@@ -579,35 +731,118 @@
     const startScreen = document.getElementById("startScreen");
     const gameScreen = document.getElementById("gameScreen");
     const resultsScreen = document.getElementById("resultsScreen");
+    const archiveScreen = document.getElementById("archiveScreen");
     const timerDisplay = document.getElementById("timerDisplay");
     const startBtn = document.getElementById("startBtn");
+    const startArchiveBtn = document.getElementById("startArchiveBtn");
     const topicTitle = document.getElementById("topicTitle");
     const slotsContainer = document.getElementById("slotsContainer");
     const poolContainer = document.getElementById("poolContainer");
     const poolLabel = document.getElementById("poolLabel");
 
+    function getLocalTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "Daily Ranking";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "";
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
     try {
-      localStorage.removeItem("art_topics_cache_v1");
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
       if (Array.isArray(cached) && cached.length) topicDeck = cached;
-      const savedPlayed = JSON.parse(localStorage.getItem(PLAYED_KEY) || "[]");
-      if (Array.isArray(savedPlayed)) playedIds = new Set(savedPlayed);
+      const savedCompleted = JSON.parse(localStorage.getItem(COMPLETED_KEY) || "{}");
+      if (savedCompleted && typeof savedCompleted === "object") completedMap = savedCompleted;
     } catch {}
 
-    function savePlayedIds() {
+    function saveCompletedMap() {
       try {
-        localStorage.setItem(PLAYED_KEY, JSON.stringify([...playedIds]));
+        localStorage.setItem(COMPLETED_KEY, JSON.stringify(completedMap));
       } catch {}
+    }
+
+    function getEligibleDeck() {
+      const raw = topicDeck.length ? topicDeck : FALLBACK_TOPICS;
+      const today = serverTodayStr || getLocalTodayStr();
+      const filtered = raw.filter(entry => {
+        const d = entry.topic && entry.topic.publish_date;
+        if (!d) return true;
+        return d <= today && d >= ARCHIVE_START_DATE;
+      });
+      const list = filtered.length ? filtered : raw;
+      return [...list].sort((a, b) => {
+        const da = (a.topic && a.topic.publish_date) || "0000-00-00";
+        const db = (b.topic && b.topic.publish_date) || "0000-00-00";
+        return db.localeCompare(da);
+      });
+    }
+
+    function getTodaysTopic() {
+      const deck = getEligibleDeck();
+      const today = serverTodayStr || getLocalTodayStr();
+      return deck.find(t => t.topic.publish_date === today) || deck[0];
+    }
+
+    function isTodayCompleted() {
+      const todayItem = getTodaysTopic();
+      return Boolean(todayItem && completedMap[todayItem.topic.topic_id]);
+    }
+
+    function updateStartScreenUI() {
+      const todayItem = getTodaysTopic();
+      if (!todayItem) return;
+
+      const dateLabel = todayItem.topic.publish_date
+        ? formatDisplayDate(todayItem.topic.publish_date)
+        : formatDisplayDate(serverTodayStr);
+
+      document.getElementById("dailyKicker").textContent = `Daily Ranking • ${dateLabel}`;
+      document.getElementById("todayPreviewBox").style.display = "block";
+      document.getElementById("todayPreviewDate").textContent =
+        todayItem.topic.publish_date === serverTodayStr ? `Today's Topic • ${dateLabel}` : `Latest Topic • ${dateLabel}`;
+      document.getElementById("todayPreviewTitle").textContent = todayItem.topic.category_title;
+
+      const doneToday = Boolean(completedMap[todayItem.topic.topic_id]);
+      if (doneToday) {
+        const saved = completedMap[todayItem.topic.topic_id];
+        document.getElementById("startHeading").innerHTML = "Today's ranking<br>is locked in.";
+        document.getElementById("startSubcopy").textContent =
+          `You scored ${saved.alignmentPct}% crowd alignment in ${Number(saved.timeSec).toFixed(1)}s. View your results or play previous days below.`;
+        startBtn.textContent = "View Today's Results →";
+        startArchiveBtn.style.display = "block";
+      } else {
+        document.getElementById("startHeading").innerHTML = "Trust your gut.<br>Beat the clock.";
+        document.getElementById("startSubcopy").textContent =
+          "Rank today's five items from 1 to 5 against the clock. Once you lock in today's ranking, all previous days unlock.";
+        startBtn.textContent = "Play Today's Topic →";
+        startArchiveBtn.style.display = "none";
+      }
     }
 
     async function refreshTopicsFromServer() {
       if (!SCRIPT_URL || SCRIPT_URL.startsWith("PASTE_")) {
         topicDeck = FALLBACK_TOPICS;
+        updateStartScreenUI();
         return;
       }
       try {
         const res = await fetch(`${SCRIPT_URL}?t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
+        if (json.today) serverTodayStr = json.today;
         if (Array.isArray(json.topics) && json.topics.length) {
           topicDeck = json.topics;
           try { localStorage.setItem(CACHE_KEY, JSON.stringify(topicDeck)); } catch {}
@@ -618,36 +853,14 @@
         console.warn("Using cached/fallback topics:", e);
         if (!topicDeck.length) topicDeck = FALLBACK_TOPICS;
       }
+      updateStartScreenUI();
     }
 
     const initialLoadPromise = refreshTopicsFromServer();
-
-    function pickNextTopic() {
-      const deck = topicDeck.length ? topicDeck : FALLBACK_TOPICS;
-      const validIds = new Set(deck.map(t => t.topic.topic_id));
-      playedIds = new Set([...playedIds].filter(id => validIds.has(id)));
-
-      let unplayed = deck.filter(t => !playedIds.has(t.topic.topic_id));
-      completedFullDeck = false;
-
-      if (!unplayed.length) {
-        playedIds.clear();
-        savePlayedIds();
-        unplayed = deck;
-      }
-
-      const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
-      playedIds.add(chosen.topic.topic_id);
-      savePlayedIds();
-
-      if (playedIds.size >= deck.length) {
-        completedFullDeck = true;
-      }
-      return chosen;
-    }
+    updateStartScreenUI();
 
     function showScreen(screenEl) {
-      [startScreen, gameScreen, resultsScreen].forEach(s => s.classList.remove("active"));
+      [startScreen, gameScreen, resultsScreen, archiveScreen].forEach(s => s.classList.remove("active"));
       screenEl.classList.add("active");
     }
 
@@ -655,7 +868,7 @@
       clearInterval(timerInterval);
       timerDisplay.textContent = "0.0s";
       startBtn.disabled = false;
-      startBtn.textContent = "Give Me a Topic →";
+      updateStartScreenUI();
       showScreen(startScreen);
     }
 
@@ -674,22 +887,38 @@
       return finalSec;
     }
 
-    async function beginRound() {
+    async function openTopic(topicEntry) {
       if (!topicDeck.length) {
         startBtn.disabled = true;
-        startBtn.textContent = "Loading Topics...";
+        startBtn.textContent = "Loading Topic...";
         await initialLoadPromise;
-        startBtn.textContent = "Give Me a Topic →";
       }
 
-      currentData = pickNextTopic();
-      slots = [null, null, null, null, null];
-      pool = [...currentData.topic.items].sort(() => Math.random() - 0.5);
+      const target = topicEntry || getTodaysTopic();
+      currentData = target;
+      startBtn.disabled = false;
 
-      topicTitle.textContent = currentData.topic.category_title;
+      // If this date/topic was already completed, show saved results directly
+      const existing = completedMap[target.topic.topic_id];
+      if (existing && Array.isArray(existing.slots) && existing.slots.length === 5) {
+        slots = [...existing.slots];
+        timerDisplay.textContent = Number(existing.timeSec).toFixed(1) + "s";
+        renderResults(existing.timeSec, false);
+        showScreen(resultsScreen);
+        return;
+      }
+
+      slots = [null, null, null, null, null];
+      pool = [...target.topic.items].sort(() => Math.random() - 0.5);
+
+      const dateText = target.topic.publish_date
+        ? `${formatDisplayDate(target.topic.publish_date)} • Rank 1 to 5`
+        : "Rank 1 (Best) to 5 (Worst)";
+      document.getElementById("gameDateLabel").textContent = dateText;
+      topicTitle.textContent = target.topic.category_title;
+
       renderBoard();
       showScreen(gameScreen);
-      startBtn.disabled = false;
       startTimer();
     }
 
@@ -863,7 +1092,7 @@
       requestAnimationFrame(tick);
     }
 
-    function finishRound(timeSec) {
+    function renderResults(timeSec, isFreshSubmission) {
       const avgs = currentData.crowd_averages || {};
       let totalDiff = 0;
 
@@ -885,16 +1114,15 @@
       else if (alignmentPct <= 40) badge = "Stubborn Contrarian";
 
       const bannerEl = document.querySelector(".badge-banner");
-      bannerEl.classList.toggle("perfect-match", isHighAlignment);
+      bannerEl.classList.toggle("perfect-match", isFreshSubmission && isHighAlignment);
 
-      const deckBannerEl = document.getElementById("deckCompleteBanner");
-      if (deckBannerEl) {
-        deckBannerEl.style.display = completedFullDeck ? "block" : "none";
-      }
-
+      const pubDate = currentData.topic.publish_date;
+      document.getElementById("resultsDateLabel").textContent = pubDate
+        ? `Daily Ranking • ${formatDisplayDate(pubDate)}`
+        : "Daily Ranking";
       document.getElementById("badgeTitle").textContent = badge;
       document.getElementById("alignmentVal").textContent = alignmentPct + "%";
-      document.getElementById("timeVal").textContent = timeSec.toFixed(1) + "s";
+      document.getElementById("timeVal").textContent = Number(timeSec).toFixed(1) + "s";
       document.getElementById("resultsTopicLabel").textContent = currentData.topic.category_title;
 
       const listEl = document.getElementById("comparisonList");
@@ -932,14 +1160,54 @@
         ? biggestDisagreementLine
         : "";
 
+      const shareHeaderDate = pubDate ? ` • ${formatShortDate(pubDate)}` : "";
       lastResultSummary =
-        `Alright, rank these:\n` +
+        `Alright, rank these.${shareHeaderDate}\n` +
         `${currentData.topic.category_title}\n` +
-        `${badge} (${alignmentPct}% aligned • ${timeSec.toFixed(1)}s)\n\n` +
+        `${badge} (${alignmentPct}% aligned • ${Number(timeSec).toFixed(1)}s)\n\n` +
         slots.map((item, i) => `${rankEmojis[i]} ${item}`).join("\n") +
         `\n\n${disagreementText}` +
         `Tell me why ${slots[0]} isn't #1:\n` +
         SITE_URL;
+
+      // Unlock previous days once today's ranking is complete
+      const nextUnplayedBtn = document.getElementById("nextUnplayedBtn");
+      const archiveBtn = document.getElementById("archiveBtn");
+      const unlocked = isTodayCompleted();
+      const deck = getEligibleDeck();
+      const nextUnplayed = deck.find(t => !completedMap[t.topic.topic_id]);
+
+      if (unlocked) {
+        archiveBtn.style.display = "block";
+        if (nextUnplayed) {
+          nextUnplayedBtn.style.display = "block";
+          const nextDateTag = nextUnplayed.topic.publish_date
+            ? ` (${formatShortDate(nextUnplayed.topic.publish_date)})`
+            : "";
+          nextUnplayedBtn.textContent = `Play Next Unranked Day${nextDateTag} →`;
+          nextUnplayedBtn.onclick = () => openTopic(nextUnplayed);
+        } else {
+          nextUnplayedBtn.style.display = "none";
+        }
+      } else {
+        archiveBtn.style.display = "none";
+        nextUnplayedBtn.style.display = "none";
+      }
+
+      return { alignmentPct, isHighAlignment };
+    }
+
+    function finishRound(timeSec) {
+      const { alignmentPct, isHighAlignment } = renderResults(timeSec, true);
+
+      completedMap[currentData.topic.topic_id] = {
+        slots: [...slots],
+        timeSec: timeSec,
+        alignmentPct: alignmentPct,
+        completedAt: new Date().toISOString()
+      };
+      saveCompletedMap();
+      renderResults(timeSec, true);
 
       if (SCRIPT_URL && !SCRIPT_URL.startsWith("PASTE_")) {
         fetch(SCRIPT_URL, {
@@ -961,6 +1229,44 @@
       }, 220);
     }
 
+    function openArchiveScreen() {
+      const deck = getEligibleDeck();
+      const today = serverTodayStr || getLocalTodayStr();
+      const listEl = document.getElementById("archiveList");
+      listEl.innerHTML = "";
+
+      let doneCount = 0;
+      deck.forEach(entry => {
+        const t = entry.topic;
+        const done = completedMap[t.topic_id];
+        if (done) doneCount += 1;
+
+        const isToday = t.publish_date === today;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "archive-item" + (isToday ? " is-today" : "");
+
+        const dateLabel = t.publish_date
+          ? `${formatDisplayDate(t.publish_date)}${isToday ? " • Today" : ""}`
+          : "Archive Topic";
+
+        btn.innerHTML = `
+          <div class="archive-item-main">
+            <div class="archive-date">${dateLabel}</div>
+            <div class="archive-cat">${t.category_title}</div>
+          </div>
+          <span class="archive-status ${done ? "done" : "play"}">
+            ${done ? `✓ ${done.alignmentPct}%` : "Play →"}
+          </span>
+        `;
+        btn.addEventListener("click", () => openTopic(entry));
+        listEl.appendChild(btn);
+      });
+
+      document.getElementById("archiveCountBadge").textContent = `${doneCount} / ${deck.length} Done`;
+      showScreen(archiveScreen);
+    }
+
     const brandHome = document.getElementById("brandHome");
     brandHome.addEventListener("click", goHome);
     brandHome.addEventListener("keydown", (e) => {
@@ -970,8 +1276,10 @@
       }
     });
 
-    startBtn.addEventListener("click", beginRound);
-    document.getElementById("nextBtn").addEventListener("click", beginRound);
+    startBtn.addEventListener("click", () => openTopic(getTodaysTopic()));
+    startArchiveBtn.addEventListener("click", openArchiveScreen);
+    document.getElementById("archiveBtn").addEventListener("click", openArchiveScreen);
+    document.getElementById("archiveBackBtn").addEventListener("click", goHome);
 
     document.getElementById("shareBtn").addEventListener("click", async (e) => {
       const btn = e.target;
