@@ -47,7 +47,7 @@
     header {
       background: var(--navy);
       color: #FFFFFF;
-      padding: 0.9rem 1.25rem;
+      padding: 0.75rem 1.25rem;
       border-bottom: 4px solid var(--orange);
       display: flex;
       justify-content: space-between;
@@ -55,19 +55,39 @@
     }
 
     .brand {
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.16rem;
       cursor: pointer;
       user-select: none;
     }
 
     .brand:hover {
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
-    .brand span {
-      color: var(--orange);
+    .brand-top {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: #FFFFFF;
+      padding-left: 0.15rem;
+    }
+
+    .brand-pill {
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 0.96rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      padding: 0.28rem 0.55rem;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 var(--navy-dark);
     }
 
     .timer-pill {
@@ -610,7 +630,10 @@
 <body>
 
   <header>
-    <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Return to home screen">Alright, <span>rank these.</span></div>
+    <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="Alright, rank these. Return to home screen">
+      <span class="brand-top">Alright,</span>
+      <span class="brand-pill">Rank These.</span>
+    </div>
     <div class="timer-pill" id="timerDisplay">0.0s</div>
   </header>
 
@@ -690,7 +713,7 @@
     </section>
   </main>
 
-  <footer>A Web project by <a href="https://blog.jakeparrillo.com">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding</a>?</footer>
+  <footer>A Web project by <a href="blog.jakeparrillo.com">Jake Parrillo</a><br>Thinking of having a <a href="https://www.holidayweekendwedding.com">Holiday Weekend Wedding</a>?</footer>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyVnsUxNRnQ2UfGn-q744LIxwWd8LWHImMOVd9H3OL3KMOJjqctSg5jnXKGY10dVGbP/exec";
