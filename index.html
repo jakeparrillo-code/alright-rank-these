@@ -19,6 +19,7 @@
       --orange-soft: rgba(255, 95, 5, 0.12);
       --green-soft: rgba(22, 163, 74, 0.12);
       --green-text: #15803D;
+      --cream: #F7F1E1;
       --bg: #F4F6F9;
       --card: #FFFFFF;
       --border: #D5DCE6;
@@ -36,12 +37,18 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.4;
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+    }
+
+    /* Subtle knit snowflake watermark in December / ?holiday=1 */
+    body.holiday-edition {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' shape-rendering='crispEdges'%3E%3Cg fill='%2313294B' fill-opacity='0.045'%3E%3Crect x='34' y='18' width='4' height='36'/%3E%3Crect x='18' y='34' width='36' height='4'/%3E%3Crect x='24' y='24' width='4' height='4'/%3E%3Crect x='44' y='24' width='4' height='4'/%3E%3Crect x='24' y='44' width='4' height='4'/%3E%3Crect x='44' y='44' width='4' height='4'/%3E%3Crect x='28' y='28' width='4' height='4'/%3E%3Crect x='40' y='28' width='4' height='4'/%3E%3Crect x='28' y='40' width='4' height='4'/%3E%3Crect x='40' y='40' width='4' height='4'/%3E%3Crect x='104' y='88' width='4' height='36'/%3E%3Crect x='88' y='104' width='36' height='4'/%3E%3Crect x='94' y='94' width='4' height='4'/%3E%3Crect x='114' y='94' width='4' height='4'/%3E%3Crect x='94' y='114' width='4' height='4'/%3E%3Crect x='114' y='114' width='4' height='4'/%3E%3Crect x='98' y='98' width='4' height='4'/%3E%3Crect x='110' y='98' width='4' height='4'/%3E%3Crect x='98' y='110' width='4' height='4'/%3E%3Crect x='110' y='110' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
     }
 
     header {
@@ -55,6 +62,28 @@
       gap: 0.5rem;
       position: relative;
       z-index: 20;
+    }
+
+    body.holiday-edition header {
+      border-bottom: none;
+    }
+
+    /* Full-width Fair Isle sweater stripe directly below the header in December */
+    .fair-isle-banner {
+      display: none;
+      width: 100%;
+      height: 28px;
+      background-color: var(--orange);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 28 14' shape-rendering='crispEdges'%3E%3Crect width='28' height='14' fill='%23FF5F05'/%3E%3Crect width='28' height='2' fill='%23F7F1E1'/%3E%3Crect y='12' width='28' height='2' fill='%23F7F1E1'/%3E%3Cg fill='%2313294B'%3E%3Crect x='1' y='1' width='2' height='1'/%3E%3Crect x='5' y='1' width='2' height='1'/%3E%3Crect x='9' y='1' width='2' height='1'/%3E%3Crect x='13' y='1' width='2' height='1'/%3E%3Crect x='17' y='1' width='2' height='1'/%3E%3Crect x='21' y='1' width='2' height='1'/%3E%3Crect x='25' y='1' width='2' height='1'/%3E%3Crect x='1' y='12' width='2' height='1'/%3E%3Crect x='5' y='12' width='2' height='1'/%3E%3Crect x='9' y='12' width='2' height='1'/%3E%3Crect x='13' y='12' width='2' height='1'/%3E%3Crect x='17' y='12' width='2' height='1'/%3E%3Crect x='21' y='12' width='2' height='1'/%3E%3Crect x='25' y='12' width='2' height='1'/%3E%3Crect x='21' y='5' width='1' height='4'/%3E%3Crect x='20' y='6' width='3' height='2'/%3E%3C/g%3E%3Cg fill='%23F7F1E1'%3E%3Crect x='8' y='3' width='1' height='8'/%3E%3Crect x='4' y='7' width='9' height='1'/%3E%3Crect x='5' y='4' width='1' height='1'/%3E%3Crect x='11' y='4' width='1' height='1'/%3E%3Crect x='5' y='10' width='1' height='1'/%3E%3Crect x='11' y='10' width='1' height='1'/%3E%3Crect x='6' y='5' width='1' height='1'/%3E%3Crect x='10' y='5' width='1' height='1'/%3E%3Crect x='6' y='9' width='1' height='1'/%3E%3Crect x='10' y='9' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 56px 28px;
+      border-bottom: 2px solid var(--navy);
+      box-shadow: 0 3px 8px rgba(19, 41, 75, 0.14);
+      flex-shrink: 0;
+    }
+
+    body.holiday-edition .fair-isle-banner {
+      display: block;
     }
 
     .brand-lockup {
@@ -100,19 +129,19 @@
       white-space: nowrap;
     }
 
-    /* Retro Holiday Sweater Patch Badge (Visible in December or ?holiday=1) */
+    /* Retro Holiday Sweater Patch Badge in Header */
     .holiday-patch {
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background-color: #F7F1E1;
+      background-color: var(--cream);
       background-image:
         radial-gradient(rgba(19, 41, 75, 0.09) 1px, transparent 1px),
         radial-gradient(rgba(255, 95, 5, 0.09) 1px, transparent 1px);
       background-size: 6px 6px;
       background-position: 0 0, 3px 3px;
-      border: 2px solid #F7F1E1;
+      border: 2px solid var(--cream);
       outline: 1.5px dashed var(--navy);
       outline-offset: -3.5px;
       border-radius: 8px;
@@ -130,7 +159,6 @@
       font-size: 0.52rem;
       line-height: 1;
       letter-spacing: 0.14em;
-      color: #15803D;
       font-weight: 900;
     }
 
@@ -205,6 +233,30 @@
       text-align: center;
       margin: auto 0;
       box-shadow: 0 10px 25px rgba(19, 41, 75, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Thin sweater-stitch trim along the top of the card in December */
+    body.holiday-edition .start-card::before,
+    body.holiday-edition .results-card::before,
+    body.holiday-edition .archive-card::before {
+      content: "";
+      display: block;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-color: var(--orange);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='10' viewBox='0 0 10 5' shape-rendering='crispEdges'%3E%3Crect width='10' height='5' fill='%23FF5F05'/%3E%3Crect y='4' width='10' height='1' fill='%23F7F1E1'/%3E%3Cg fill='%2313294B'%3E%3Crect x='2' y='1' width='2' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='4' y='2' width='1' height='1'/%3E%3Crect x='7' y='1' width='2' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='9' y='2' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-size: 20px 10px;
+      border-bottom: 1.5px solid var(--navy);
+    }
+
+    body.holiday-edition .start-card {
+      padding-top: 2.25rem;
     }
 
     .kicker {
@@ -446,6 +498,13 @@
       border-radius: 16px;
       padding: 1.5rem 1.25rem;
       box-shadow: 0 10px 25px rgba(19, 41, 75, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.holiday-edition .results-card,
+    body.holiday-edition .archive-card {
+      padding-top: 1.85rem;
     }
 
     .badge-banner {
@@ -717,6 +776,10 @@
       .patch-line-1, .patch-line-2 {
         font-size: 0.56rem;
       }
+      .fair-isle-banner {
+        height: 22px;
+        background-size: 44px 22px;
+      }
     }
   </style>
 </head>
@@ -737,6 +800,8 @@
     </div>
     <div class="timer-pill" id="timerDisplay">0.0s</div>
   </header>
+
+  <div class="fair-isle-banner" aria-hidden="true"></div>
 
   <main>
     <section id="startScreen" class="screen active">
